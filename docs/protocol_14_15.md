@@ -1,3 +1,7 @@
+> [!NOTE]
+> **内部契约草稿**，面向维护与深度接入，不是新访客入口。
+> 第一次来请先看 **[README（现象与实测）](https://github.com/cognoaI-lab/breathing-core)** → **[启动说明](https://github.com/cognoaI-lab/breathing-core/blob/main/docs/START.md)** → **[接口与参数](https://github.com/cognoaI-lab/breathing-core/blob/main/docs/API.md)**。
+
 
 ## 14、接进来这条路：`GET /self` 单口包
 
