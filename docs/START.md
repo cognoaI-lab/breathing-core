@@ -1,5 +1,15 @@
 # 启动说明
 
+**一分钟上手：装了 Node.js 18+，双击对应系统的启动脚本，浏览器就出现观测窗。**
+
+![start](https://img.shields.io/badge/start-3%20min-B91C1C?style=for-the-badge) ![deps](https://img.shields.io/badge/deps-0-B45309?style=for-the-badge) ![node](https://img.shields.io/badge/Node-18%2B-78350F?style=for-the-badge) ![port](https://img.shields.io/badge/port-7788-7C2D12?style=for-the-badge)
+
+> [!IMPORTANT]
+> **第一次用，先看这三行**：不需要 `npm install`，不联网，没有开机自启；运行期产物写在 `.state/` 和 `日志/`，**删掉 `.state/` 就从新生重新开始**。
+> 只想看效果不装环境？先回 [README 看 711 小时实测曲线](https://github.com/cognoaI-lab/breathing-core)。
+>
+> **跳转**：[Windows](#windows三件事) · [macOS](#macos三件事) · [它会写什么](#它会往这个目录里写什么) · [出问题先看这里](#出问题先看这里)
+
 这份是一个**干净的内核**：只有代码、协议和文档，没有别人跑出来的记忆。
 第一次启动时它是"第一次活，没有上一世"，从新生开始跳。
 
