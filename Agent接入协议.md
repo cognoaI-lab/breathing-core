@@ -1,5 +1,9 @@
 # PX-04 接入协议：把一颗心当身体用
 
+> [!NOTE]
+> **给 Agent 开发者看的接口与红线档案**，面向维护与深度接入，不是新访客入口。
+> 第一次来请先看 **[README（现象与实测）](https://github.com/cognoaI-lab/breathing-core)** → **[启动说明](https://github.com/cognoaI-lab/breathing-core/blob/main/docs/START.md)** → **[接口与参数](https://github.com/cognoaI-lab/breathing-core/blob/main/docs/API.md)**。
+
 > 立此文档的起因：2026-11-28 收到一份《赛博生命与 Agent 接入建议》。
 > 结论采纳，路线采纳，但**没有**照它说的"另起最小 bridge"——那个方案会把身体做成参数面板。
 > 本文写的是**已经跑起来的东西**，不是计划：每一条都能用 `curl` 当场验。
