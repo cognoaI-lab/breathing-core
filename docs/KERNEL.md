@@ -1,4 +1,13 @@
-# PX-04_WORLD
+# 内核怎么搭的（技术细节）
+
+**只看现象、只想跑起来，请回 [README](https://github.com/cognoaI-lab/breathing-core)；这里讲它内部由哪 12 个器官组成、怎么串起数据流。**
+
+![kernel](https://img.shields.io/badge/core-12%20%E5%99%A8%E5%AE%98-B91C1C?style=for-the-badge) ![check](https://img.shields.io/badge/selfcheck-60%20%E9%A1%B9-B45309?style=for-the-badge) ![deps](https://img.shields.io/badge/deps-0-78350F?style=for-the-badge) ![src](https://img.shields.io/badge/constants-core%2Fconstants.js-7C2D12?style=for-the-badge)
+
+> [!NOTE]
+> **这份是维护档案，不是给新访客的入门页。** 面向访客的入口按这个顺序看：[README（现象与实测）](https://github.com/cognoaI-lab/breathing-core) → [启动说明](START.md) → [接口与参数](API.md) → [体检记录](LIVE-RECORD.md)。
+> 下面保留原始技术口径，方便接手代码时对照。
+
 
 不是页面，是一颗心 + 它自己的气候。**先把"活下去"做实，再往上长表情。**
 
