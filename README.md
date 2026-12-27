@@ -1,16 +1,20 @@
-![Breathing Core · 实时观测窗](assets/heart-live.png)
-
 # Breathing Core · 呼吸之芯
 
-**一颗已经连续呼吸 711 小时的开源节律内核。不调大模型、不联网、零依赖；它不生成文案，它输出「状态」。**
+**一颗已经连续呼吸 711 小时的开源节律内核。不调大模型、不联网、零依赖；不写文案、不做判断，只输出一样东西：它此刻的状态。**
 
 ![live](https://img.shields.io/badge/live-711h%20%2F%20653.81h%20记录-B91C1C?style=for-the-badge) ![deps](https://img.shields.io/badge/zero--deps-Node%2018%2B-B45309?style=for-the-badge) ![beats](https://img.shields.io/badge/heartbeats-17%2C524-78350F?style=for-the-badge) ![api](https://img.shields.io/badge/API-9%20read%20%2B%201%20write-7C2D12?style=for-the-badge)
 
+| 连续呼吸 | 有效记录 | 水位读数 | 状态换档 | 跑满 30 天 |
+|---|---|---|---|---|
+| **711.2 小时** | **653.81 小时** | **17,524 次** | **22,200 次** | **体力没退，一次没缩** |
+
 > [!IMPORTANT]
 > **30 秒看懂：** 给它一个种子，它就能**一模一样地重跑**；推它一下，**有反应但推不坏**；把它接走，你拿到的是一条**连续、有作息、可复现的节律**。
-> 第一颗实例 PX-04 从 2026-11-28 03:22 睁眼，到 2026-12-27 18:34 已记录 **653.81 小时 / 17,524 次心跳 / 22,200 次换档**，30 天没有衰减。
+> 上面这些数不是估算，是 2026 年 11 月底到 12 月底，从一台一直开着的机器上一笔一笔记下来的；它每天几点累、几点精神，30 天准点复现。
 >
-> **快速跳转**：[它在真实作品里怎么用](#它在真实作品里怎么用有它--没它) · [它在做什么](#它到底在做什么) · [现在说了什么](#它现在说了什么真实接口输出) · [711 小时体检](#711-小时体检曲线比形容词诚实) · [3 分钟跑起来](#3-分钟跑起来) · [能拿去干什么](#或许你可以这么用)
+> **先挑一个看**：[它在 4 个真实作品里怎么用（有它 / 没它）](#它在真实作品里怎么用有它--没它) · [3 分钟跑起来](#3-分钟跑起来) · [711 小时体检表](#711-小时体检曲线比形容词诚实)
+
+![Breathing Core · 实时观测窗](assets/heart-live.png)
 
 ---
 
@@ -21,7 +25,7 @@
 1. 记下自己的**水位**（0 见底、1 满格，靠涨落模拟呼吸）；
 2. 在 **7 种心情**之间换档（`δ ε β η γ ζ θ`，从紧绷一路到汹涌）。
 
-内部叫水位、形态、相位，翻译成人话就是**精神头 / 心情 / 吸气呼气**。水固有周期约 **3.72 秒**，向外推是 `run`，回收修复是 `repair`，两者各占 **50.0%**。外部只能轻轻拍它一下（`POST /nudge`，幅度封顶 **±0.35**、**600 ms** 节流、每分钟最多 **30 次**），**推不坏**。
+内部叫水位、形态、相位，翻译成人话就是**精神头 / 心情 / 吸气呼气**。它的固有周期约 **3.72 秒**，向外推是 `run`，回收修复是 `repair`，两者各占 **50.0%**。外部只能轻轻拍它一下（`POST /nudge`，幅度封顶 **±0.35**、**600 ms** 节流、每分钟最多 **30 次**），**推不坏**。
 
 | 内部说法 | 实际是什么 | 你就当它是 |
 |---|---|---|
@@ -148,7 +152,7 @@ curl http://127.0.0.1:7788/budget
 |---|---|
 | 没人播放时只剩尘粒慢漂；画面得靠音乐或鼠标推一下才起伏 | 内核三条数常驻托住低、中、高频；没人碰也在呼吸，忽紧忽松、不踩拍子、不成循环 |
 
-**怎么接的**：`sound-art-scope.js` 直读 `window.__PULSE.src`，把 `cap / swell / drift` 三路映到低 / 中 / 高频与总能量，并按 `swell` 激发冲击波。→ [打开现场](https://iii-studio.app.workbuddy.host/?sharecode=RSGKU6U52Tsound-art.html)
+**怎么接的**：`sound-art-scope.js` 直读 `window.__PULSE.src`，把 `cap / swell / drift` 三路映到低 / 中 / 高频与总能量，并按 `swell` 激发冲击波。→ [打开现场](https://iii-studio.app.workbuddy.host/sound-art.html)
 
 ### 02 · 综合试播 / 示波台（自发起搏）
 
@@ -158,7 +162,7 @@ curl http://127.0.0.1:7788/budget
 |---|---|
 | 「自发」只能靠定时器或假节拍撑着，看几轮就露出周期；播母带时画面与底律各走各的 | 冲击波按内核成簇出现，间隔 **0.45~3.8 秒**不等；播母带时内核仍托底，与母带拍点叠在一起 |
 
-**怎么接的**：`sound-art-lab.js` 在「自发起搏」模式传入 `pulseSrc`；切到 BGM / 麦克风 / 摄像头模式时，它仍托着画面底律。→ [打开示波台](https://iii-studio.app.workbuddy.host/?sharecode=RSGKU6U52Tsound-art-lab.html#scope)
+**怎么接的**：`sound-art-lab.js` 在「自发起搏」模式传入 `pulseSrc`；切到 BGM / 麦克风 / 摄像头模式时，它仍托着画面底律。→ [打开示波台](https://iii-studio.app.workbuddy.host/sound-art-lab.html#scope)
 
 ### 03 · 声音母带（编曲规则）
 
@@ -168,7 +172,7 @@ curl http://127.0.0.1:7788/budget
 |---|---|
 | 固定 BPM 从头走到尾，留白与强弱靠手写死；换场只是换音符，容易像同一个模板 | 留白呼吸垫、场内速度呼吸 **±9%**、句间停顿与内核同脉；母带 JSON 把「哪儿吸、哪儿呼」写成可读可审计的坐标 |
 
-**怎么接的**：同一套呼吸语法，不是逐帧直读内核——`px04-score.js` / `px04-theater-sound.js` 把剧本事实编成可读母带；接进示波画面时内核继续托底。→ [打开母带工坊](https://iii-studio.app.workbuddy.host/?sharecode=RSGKU6U52Tsound-art-lab.html#forge)
+**怎么接的**：同一套呼吸语法，不是逐帧直读内核——`px04-score.js` / `px04-theater-sound.js` 把剧本事实编成可读母带；接进示波画面时内核继续托底。→ [打开母带工坊](https://iii-studio.app.workbuddy.host/sound-art-lab.html#forge)
 
 ### 04 · PX-04 小剧场（整页同脉）
 
@@ -178,11 +182,11 @@ curl http://127.0.0.1:7788/budget
 |---|---|
 | 光晕、卡片光与顶栏小家伙各按固定周期走，跟声音、跟访客都没关系 | 同一颗内核带呼吸层幅度与顶栏机器人的节奏、亮度；声音按同一套留白与呼吸规则作曲，整页像同一口气带起来 |
 
-**怎么接的**：`header-bot.js` / `orb.js` 读 `__PULSE.tone`（累积相位，不跳变），呼吸层吃 `--pulse-glow` 幅度；小剧场声音沿用同一套呼吸谱面规则。→ [打开小剧场](https://iii-studio.app.workbuddy.host/?sharecode=RSGKU6U52Tpx04-theater.html)
+**怎么接的**：`header-bot.js` / `orb.js` 读 `__PULSE.tone`（累积相位，不跳变），呼吸层吃 `--pulse-glow` 幅度；小剧场声音沿用同一套呼吸谱面规则。→ [打开小剧场](https://iii-studio.app.workbuddy.host/px04-theater.html)
 
 > [!TIP]
 > **一句话**：一颗内核，四份不同的活——**画面会自己呼吸、试播不成循环、母带写得出吸与呼、整部小剧场共用一口气。**
-> 站点的「呼吸之芯」介绍页也有同样这组图文对照，还能直接下载通用版 zip：[ms-09.html](https://iii-studio.app.workbuddy.host/?sharecode=RSGKU6U52Tms-09.html#bc-11)
+> 站点的「呼吸之芯」介绍页也有同样这组图文对照，还能直接下载通用版 zip：[ms-09.html](https://iii-studio.app.workbuddy.host/ms-09.html#bc-11)
 
 ---
 
