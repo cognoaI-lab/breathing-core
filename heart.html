@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PX-04 · pulse</title>
+<!-- ══════════════════════════════════════════════════════════════
+     一颗心在跑，这里是它的表盘。
+     本页不持有内核：它只读。
+     ══════════════════════════════════════════════════════════════ -->
+<style>
+:root{
+  /* ── 墨阶：中性夜墨，不偏紫，靠层次而不是色相撑住画面 ── */
+  --bg:#171A22;          /* 画布底 L1 */
+  --bg0:#0B0D12;         /* 外底 L0，最深 */
+  --panel:#232838;       /* 面板面 L2，最浅 */
+  --sunk:#12141A;        /* 凹槽 L3 */
+  --line:rgba(255,255,255,.075);
+  --line2:rgba(255,255,255,.12);
+  --wire:rgba(255,255,255,.20);
+  /* ── 文字四阶：纯中性灰白，不带粉调 ── */
+  --ink:#E8ECF3;
+  --ink2:#AEB6C6;
+  --dim:#838B9C;
+  --faint:#565E70;
+  /* ── 信号三色：暖—冷—中，只在有含义处出现 ── */
+  --cy:#EE9A82;          /* 珊瑚：生命本体、正向、张力主通道 */
+  --sky:#7FC3BA;         /* 青瓷：冷、静息、负向、阈值 */
+  --am:#E6C283;          /* 琥珀：提示、极值、次要通道 */
+  --vio:#B79EA8;         /* 灰玫瑰：中间量过渡 */
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Helvetica Neue",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  /* 只有一个暖光一个冷光，不铺四色彩灯 */
+  background:
+    radial-gradient(1100px 740px at 26% 88%, rgba(238,154,130,.050), transparent 68%),
+    radial-gradient(940px 660px at 82% 8%, rgba(127,195,186,.042), transparent 66%);
+}
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  /* 单色墨网格：只提供质感，不再是横粉纵紫的彩色栅格 */
+  background-image:
+    linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+  background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(circle at 48% 44%, #000 12%, transparent 70%);
+          mask-image:radial-gradient(circle at 48% 44%, #000 12%, transparent 70%);
+}
+.shell{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+
+/* ── 顶栏：一行，全部 flex，绝不绝对定位、绝不裁字 ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  height:42px;flex:0 0 auto;padding:0 16px;
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mark{display:flex;align-items:flex-end;gap:2px;flex:0 0 auto;height:12px}
+/* 品牌条：静态；画布之外不放与内核无关的装饰性循环动画 */
+.mark i{display:block;width:2px;border-radius:1px;background:var(--cy);opacity:.7}
+.mark i:nth-child(1){height:6px}
+.mark i:nth-child(2){height:12px;opacity:.95}
+.mark i:nth-child(3){height:8px}
+h1{
+  font-family:var(--mono);font-size:10.5px;font-weight:500;
+  letter-spacing:.2em;white-space:nowrap;color:var(--ink2);
+}
+.tag{
+  flex:0 0 auto;font-family:var(--mono);font-size:8px;letter-spacing:.16em;
+  padding:2px 6px;border-radius:2px;border:1px solid var(--line2);color:var(--dim);
+  text-transform:uppercase;white-space:nowrap;
+}
+.tag.on{border-color:rgba(238,154,130,.40);color:var(--cy);background:rgba(238,154,130,.06)}
+
+.meta{
+  display:flex;align-items:center;gap:12px;min-width:0;
+  font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.05em;
+}
+.meta .sep{width:1px;height:9px;background:var(--line2);flex:0 0 auto}
+.meta em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{display:flex;align-items:center;gap:6px;color:var(--ink2);flex:0 0 auto}
+.live i{
+  width:4px;height:4px;border-radius:50%;background:var(--cy);flex:0 0 auto;
+  animation:live 2.1s ease-out infinite;
+}
+.live.warn i{background:var(--am);animation:livez 1s steps(2) infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(238,154,130,.26)}70%{box-shadow:0 0 0 3.5px rgba(238,154,130,0)}100%{box-shadow:0 0 0 0 rgba(238,154,130,0)}}
+@keyframes livez{0%,100%{opacity:.3}50%{opacity:1}}
+.bnum{display:flex;align-items:baseline;gap:4px;flex:0 0 auto}
+.bnum b{
+  font-size:13px;font-weight:400;color:var(--ink);
+  font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+.bnum s{text-decoration:none;font-size:7.5px;letter-spacing:.16em;color:var(--faint)}
+#phaseTxt{color:var(--am);font-size:8.5px;letter-spacing:.14em}
+
+/* ── 主体 ── */
+main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 272px}
+.viz{position:relative;min-width:0;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+.corner{position:absolute;width:8px;height:8px;border:1px solid var(--faint);pointer-events:none;opacity:.8}
+.corner.tl{top:14px;left:14px;border-right:0;border-bottom:0}
+.corner.tr{top:14px;right:14px;border-left:0;border-bottom:0}
+.corner.bl{bottom:14px;left:14px;border-right:0;border-top:0}
+.corner.br{bottom:14px;right:14px;border-left:0;border-top:0}
+.stamp{
+  /* 挪到画布底部留白带：原来在 top:18px 时会压在腔壁板顶框与 VESSEL 标题上 */
+  position:absolute;bottom:2px;left:26px;pointer-events:none;
+  font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:var(--faint);
+  text-transform:uppercase;
+}
+.stamp s{text-decoration:none;color:var(--dim)}
+
+/* ── 侧栏：数字全在这里，等宽、右对齐、定宽，永远完整 ── */
+aside{
+  border-left:1px solid var(--line);
+  padding:12px 10px 14px 12px;
+  display:flex;flex-direction:column;gap:10px;
+  overflow-y:auto;overflow-x:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.010),transparent 40%);
+  /* 内容总高固定超过可视高度，滚动条必须可见，否则底部整组"凭空消失"。
+     注意：不要同时写 scrollbar-width/scrollbar-color —— Chrome 会改用 overlay
+     滚动条（不占宽、不常显），下面 ::-webkit-scrollbar 的 8px 就失效了 */
+  scrollbar-gutter:stable;
+  overscroll-behavior:contain;
+}
+aside::-webkit-scrollbar{width:8px}
+aside::-webkit-scrollbar-track{background:transparent}
+aside::-webkit-scrollbar-thumb{
+  background:rgba(255,255,255,.13);border-radius:4px;
+  border:2px solid transparent;background-clip:padding-box;
+}
+aside::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22);background-clip:padding-box}
+.group{display:flex;flex-direction:column;min-width:0}
+.g-hd{
+  position:sticky;top:-1px;z-index:3;
+  background:rgba(20,23,30,.97);
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  padding:3px 0 5px;margin-bottom:1px;
+  border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:8px;letter-spacing:.24em;
+  color:var(--dim);text-transform:uppercase;
+}
+.g-hd{cursor:pointer;user-select:none;transition:color .18s ease}
+.g-hd:hover{color:var(--ink2)}
+.group.collapsed > *:not(.g-hd){display:none}
+.group.collapsed > .g-hd{border-bottom-color:transparent;color:var(--faint)}
+.group.collapsed > .g-hd::before{content:'▸ ';color:var(--faint)}
+.r{
+  display:grid;grid-template-columns:58px minmax(0,1fr) 26px 56px;
+  align-items:center;gap:6px;height:19px;
+  border-radius:2px;transition:background .18s ease;
+}
+.r .k{
+  font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+/* 每行右侧的 24×12 微型曲线：与画布同源同色，取 probe 最近 120 帧 */
+.r .spark{display:block;width:24px;height:12px;opacity:.9}
+.r.hi{background:rgba(255,255,255,.06)}
+.r.hi .k{color:var(--ink)}
+.r.hi .v{color:var(--cy)}
+.r .bar{position:relative;height:1.5px;border-radius:1px;background:rgba(255,255,255,.05);overflow:hidden}
+.r .bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:1px;background:var(--cy);transition:width .26s cubic-bezier(.4,0,.2,1)}
+.r .v{
+  font-family:var(--mono);font-size:10px;color:var(--ink);
+  text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+  white-space:nowrap;
+}
+.r:hover{background:rgba(255,255,255,.035)}
+.r:hover .k{color:var(--ink2)}
+.r .v.flash{animation:vflash .55s cubic-bezier(.2,.9,.2,1)}
+@keyframes vflash{
+  0%{color:var(--cy)}
+  60%{color:var(--cy);opacity:.85}
+  100%{color:var(--ink)}
+}
+
+/* 算式：四层怎么变成那个摆，写在这里 */
+.formula{
+  margin-top:9px;padding:8px 9px;border-radius:2px;
+  border:1px solid var(--line);background:rgba(255,255,255,.014);
+  font-family:var(--mono);font-size:9px;line-height:1.72;color:var(--dim);
+  letter-spacing:.01em;word-break:break-word;
+}
+.formula .f{color:var(--faint)}
+.formula b{color:var(--cy);font-weight:400}
+
+/* ── 接入层（intero）：Agent 读到的那一面，和它唯一能碰的那一下 ── */
+.io-wrap{display:flex;flex-direction:column;gap:7px;padding-top:3px}
+.io-live{
+  display:flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:var(--faint);
+}
+.io-live i{width:5px;height:5px;border-radius:50%;background:var(--faint);flex:0 0 auto}
+.io-live.on i{background:var(--cy);box-shadow:0 0 5px rgba(238,154,130,.42)}
+.io-live.on{color:var(--dim)}
+.io-sent{
+  padding:8px 9px;border-left:2px solid rgba(238,154,130,.5);
+  background:rgba(238,154,130,.030);border-radius:0 2px 2px 0;
+  font-size:11.5px;line-height:1.68;color:var(--ink);word-break:break-word;
+}
+/* 近事：身体的事和外部做的事排在同一根时间线上，靠左边那条线区分 */
+.io-feed{display:flex;flex-direction:column;gap:3px;margin-top:1px}
+.io-row{
+  display:flex;gap:6px;align-items:baseline;
+  font-size:9px;line-height:1.55;color:var(--dim);
+  padding-left:7px;border-left:1px solid rgba(255,255,255,.10);word-break:break-word;
+}
+.io-row s{
+  text-decoration:none;flex:0 0 auto;color:var(--faint);
+  font-family:var(--mono);font-size:8px;letter-spacing:.02em;min-width:44px;
+}
+.io-row span{flex:1 1 auto}
+.io-row.act{border-left-color:rgba(238,154,130,.42);color:var(--ink2)}
+.io-row.act s{color:rgba(238,154,130,.75)}
+.io-row.none{color:var(--faint);border-left-color:rgba(255,255,255,.07)}
+/* 预算压成的一句 */
+.io-line{
+  font-family:var(--mono);font-size:8.5px;line-height:1.7;letter-spacing:.03em;
+  color:var(--dim);border-top:1px dashed rgba(255,255,255,.07);padding-top:6px;
+}
+.io-line b{font-weight:400}
+.io-line b.yes{color:var(--cy)}
+.io-line b.no{color:#7FC3BA}
+/* prompt 段默认收起来：它是给 Agent 的，不是给人每天看的 */
+.io-more{margin-top:1px}
+.io-more summary{
+  font-family:var(--mono);font-size:8px;letter-spacing:.14em;color:var(--faint);
+  cursor:pointer;list-style:none;padding:2px 0;
+}
+.io-more summary::-webkit-details-marker{display:none}
+.io-more summary::before{content:'+ ';color:var(--faint)}
+.io-more[open] summary::before{content:'− '}
+.io-more summary:hover{color:var(--cy)}
+.io-more .io-prompt{margin-top:5px}
+.io-lbl{
+  font-family:var(--mono);font-size:8px;letter-spacing:.2em;
+  color:var(--faint);text-transform:uppercase;margin-top:1px;
+}
+.io-want{
+  font-size:9.5px;line-height:1.6;color:var(--dim);
+  padding-left:8px;position:relative;word-break:break-word;
+}
+.io-want::before{content:'·';position:absolute;left:2px;color:var(--faint)}
+.io-kv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:1px 6px;align-items:center}
+.io-kv span{font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:.04em}
+.io-kv b{
+  font-family:var(--mono);font-size:10px;font-weight:400;color:var(--ink);
+  font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;
+}
+.io-kv b.no{color:#7FC3BA}
+.io-kv b.yes{color:var(--cy)}
+.io-ev{
+  font-size:9px;line-height:1.66;color:var(--dim);
+  border-top:1px dashed rgba(255,255,255,.07);padding-top:6px;word-break:break-word;
+}
+.io-ev s{text-decoration:none;color:var(--faint);font-family:var(--mono);font-size:8.5px}
+.io-nudge{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:1px}
+.io-nudge button{
+  font-family:var(--mono);font-size:9px;letter-spacing:.06em;
+  padding:4px 9px;border-radius:2px;cursor:pointer;
+  color:var(--ink2);background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.12);
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.io-nudge button:hover{background:rgba(238,154,130,.10);border-color:rgba(238,154,130,.45);color:var(--cy)}
+.io-nudge button:active{transform:translateY(.5px)}
+.io-nudge button:disabled{opacity:.42;cursor:not-allowed}
+.io-msg{font-family:var(--mono);font-size:8.5px;color:var(--faint);letter-spacing:.04em;flex:1 1 100%}
+.io-msg.warn{color:#EE9A82}
+.io-msg.good{color:var(--cy)}
+.io-prompt{
+  margin:0;padding:7px 8px;max-height:96px;overflow:auto;
+  border:1px solid var(--line);background:rgba(255,255,255,.014);border-radius:2px;
+  font-family:var(--mono);font-size:8.5px;line-height:1.62;color:var(--dim);
+  white-space:pre-wrap;word-break:break-word;
+}
+.io-copy{
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;
+  align-self:flex-start;padding:3px 8px;border-radius:2px;cursor:pointer;
+  color:var(--dim);background:transparent;border:1px solid rgba(255,255,255,.10);
+  transition:color .16s ease,border-color .16s ease;
+}
+.io-copy:hover{color:var(--cy);border-color:rgba(238,154,130,.4)}
+
+/* ── 底栏 ── */
+footer{
+  flex:0 0 auto;height:28px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 16px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:var(--faint);
+  white-space:nowrap;overflow:hidden;
+}
+footer b{font-weight:400;color:var(--dim)}
+
+/* 入场光：只闪一次 */
+.intro{
+  position:fixed;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at 40% 46%, rgba(238,154,130,.09), transparent 58%);
+  opacity:0;animation:introflash 1.3s cubic-bezier(.2,.7,.2,1) .04s 1 forwards;
+}
+@keyframes introflash{0%{opacity:0}24%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+
+/* ── 窄屏：读数移到底部，两列排 ── */
+@media (max-width:860px){
+  main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  /* 画布按 880:620 自己定高，不再让 flex 把它拉成大片黑边或压扁内容 */
+  .viz{aspect-ratio:880 / 620;max-height:52vh;min-height:0}
+  aside{
+    border-left:0;border-top:1px solid var(--line);
+    display:grid;grid-template-columns:1fr 1fr;gap:0 16px;
+    align-content:start;align-items:start;
+    padding:10px 8px 16px 12px;max-height:none;min-height:0;
+  }
+  .group{align-self:start}
+  .formula{grid-column:1 / -1}
+  header{height:38px;padding:0 12px}
+  .meta{font-size:8px;gap:8px;min-width:0;overflow:hidden}
+  .stamp{display:none}
+  footer{font-size:8px;padding:0 12px}
+  /* 头部这几项窄屏下必须真正隐藏，否则被压成 ellipsis，看着就是"内容没了" */
+  header .hide-s,footer .hide-s{display:none}
+}
+</style>
+</head>
+<body>
+<div class="intro"></div>
+<div class="shell">
+
+  <header>
+    <div class="brand">
+      <span class="mark"><i></i><i></i><i></i></span>
+      <h1>PX-04</h1>
+      <span class="tag" id="modeTag">旁观</span>
+    </div>
+    <div class="meta">
+      <span class="live" id="liveWrap"><i></i><em id="liveTxt">没连上</em></span>
+      <span class="sep"></span>
+      <em id="pidTxt">—</em>
+      <span class="sep"></span>
+      <span class="bnum"><b id="beatBig">0</b><s>拍</s></span>
+      <span class="sep hide-s"></span>
+      <em id="phaseTxt" class="hide-s">—</em>
+      <span class="sep hide-s"></span>
+      <em id="hzTxt" class="hide-s">采样 15hz</em>
+    </div>
+  </header>
+
+  <main>
+    <section class="viz">
+      <canvas id="cv"></canvas>
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <div class="stamp"><s>只读</s> · 探针</div>
+    </section>
+    <aside>
+      <!-- 接入层：Agent 从这颗心读到的那一面。放侧栏最上面，不用往下滚才看得见。
+           只读端点 /feel /budget /digest /events /autobio + 唯一写口 POST /nudge -->
+      <div class="group">
+        <div class="g-hd"><span>intero · 接入层</span><span>给 agent 看的那一面</span></div>
+        <div id="intero"></div>
+      </div>
+      <div class="group">
+        <div class="g-hd">state</div>
+        <div id="state"></div>
+      </div>
+      <div class="group">
+        <div class="g-hd"><span>beat · LIF</span><span>涌现</span></div>
+        <div id="beat"></div>
+      </div>
+      <div class="group">
+        <div class="g-hd"><span>shell · vessel</span><span>腔壁</span></div>
+        <div id="shell"></div>
+      </div>
+      <div class="group">
+        <div class="g-hd">mixer</div>
+        <div id="mixer"></div>
+      </div>
+      <div class="group">
+        <div class="g-hd">life</div>
+        <div id="life"></div>
+        <div id="formula" class="formula">—</div>
+      </div>
+      <div class="group">
+        <div class="g-hd"><span>expression · 外化</span><span>3rd layer</span></div>
+        <div id="expr"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div id="ftLeft">—</div>
+    <div id="ftRight" class="hide-s">—</div>
+  </footer>
+</div>
+
+<!-- 本页不持有内核：内核在终端里活着（node run.js），页面关掉它照跳。 -->
+<script src="observe/panel.js?v=20261128f"></script>
+<script>
+/* 侧栏分组折叠：纯视图行为，只切换 .collapsed 类，不碰 panel.js 的 DOM 结构与绑定。
+   默认全部展开；只有用户点过标题才记住折叠状态，避免"上次关掉这次就找不到了"。 */
+(function(){
+  var KEY = 'px04.aside.collapsed';
+  var memo = {};
+  try { memo = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { memo = {}; }
+  var groups = document.querySelectorAll('aside .group');
+  for (var i = 0; i < groups.length; i++) {
+    (function (g, idx) {
+      var hd = g.querySelector('.g-hd');
+      if (!hd) return;
+      var id = String(idx) + ':' + (hd.textContent || '').trim().replace(/\s+/g, ' ');
+      hd.title = '点击折叠 / 展开';
+      var sync = function () {
+        g.classList.toggle('collapsed', !!memo[id]);
+      };
+      sync();
+      hd.addEventListener('click', function () {
+        memo[id] = !memo[id];
+        sync();
+        try { localStorage.setItem(KEY, JSON.stringify(memo)); } catch (e) {}
+      });
+    })(groups[i], i);
+  }
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var cv = document.getElementById('cv');
+  var stateEl = document.getElementById('state');
+  var beatEl = document.getElementById('beat');
+  var shellEl = document.getElementById('shell');
+  var mixerEl = document.getElementById('mixer');
+  var lifeEl = document.getElementById('life');
+  var exprEl = document.getElementById('expr');
+  var formulaEl = document.getElementById('formula');
+  var modeTag = document.getElementById('modeTag');
+  var liveWrap = document.getElementById('liveWrap');
+  var liveTxt = document.getElementById('liveTxt');
+  var pidTxt = document.getElementById('pidTxt');
+  var beatBig = document.getElementById('beatBig');
+  var phaseTxt = document.getElementById('phaseTxt');
+  var hzTxt = document.getElementById('hzTxt');
+  var ftLeft = document.getElementById('ftLeft');
+  var ftRight = document.getElementById('ftRight');
+
+  var VIA_SERVER = (location.protocol === 'http:' || location.protocol === 'https:');
+
+  function setLive(ok, text) {
+    liveWrap.classList.toggle('warn', !ok);
+    liveTxt.textContent = text;
+  }
+  function setMode(text, on) {
+    modeTag.textContent = text;
+    modeTag.classList.toggle('on', !!on);
+  }
+
+  /* 远端 probe：和 core/probe.js 同形接口，面板认它，代码不用改 */
+  function makeProbe() {
+    var RING = 600;
+    var ring = new Array(RING);
+    var head = 0, count = 0, emitted = 0, subs = [];
+    return {
+      feed: function (s) {
+        if (!s) return;
+        ring[head] = s;
+        head = (head + 1) % RING;
+        if (count < RING) count++;
+        emitted++;
+        for (var j = 0; j < subs.length; j++) {
+          try { subs[j](s); } catch (e) {}
+        }
+      },
+      subscribe: function (fn) {
+        if (typeof fn !== 'function') return function () {};
+        subs.push(fn);
+        return function () {
+          var k = subs.indexOf(fn);
+          if (k >= 0) subs.splice(k, 1);
+        };
+      },
+      recent: function (n) {
+        var want = Math.min(n || count, count);
+        var out = new Array(want);
+        for (var i = 0; i < want; i++) out[i] = ring[(head - want + i + RING * 2) % RING];
+        return out;
+      },
+      latest: function () { return count ? ring[(head - 1 + RING) % RING] : null; },
+      stats: function () {
+        return { emitted: emitted, buffered: count, capacity: RING, subscribers: subs.length, dropped: 0 };
+      }
+    };
+  }
+
+  function mount(probe) {
+    return window.PXObserve.create({
+      canvas: cv,
+      probe: probe,
+      stateEl: stateEl,
+      beatEl: beatEl,
+      shellEl: shellEl,
+      mixerEl: mixerEl,
+      lifeEl: lifeEl,
+      exprEl: exprEl,
+      interoEl: document.getElementById('intero'),
+      formulaEl: formulaEl
+    });
+  }
+
+  function showOffline(note) {
+    setMode('observer', false);
+    ftLeft.textContent = 'read-only mirror · no process';
+    ftRight.textContent = 'this page does not own the core';
+    var box = document.createElement('div');
+    box.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;' +
+      'justify-content:center;gap:10px;text-align:center;padding:8%;font-family:ui-monospace,Menlo,monospace';
+    box.innerHTML =
+      '<div style="font-size:11px;letter-spacing:.22em;color:#6A7285">NO PROCESS · NO PULSE</div>' +
+      '<div style="font-size:11px;line-height:1.9;color:#838B9C">' + note + '</div>' +
+      '<div style="font-size:11px;line-height:1.9;color:#EE9A82;margin-top:4px">双击 PX-04_WORLD 里的「启动.command」</div>' +
+      '<div style="font-size:10px;line-height:1.9;color:#6A7285">在工程目录下执行 &nbsp;node run.js --serve=7788</div>' +
+      '<div style="font-size:10px;margin-top:6px"><a href="http://127.0.0.1:7788"' +
+      ' style="color:#EE9A82;text-decoration:none">→ 127.0.0.1:7788</a></div>';
+    var viz = document.querySelector('.viz');
+    (viz || document.body).appendChild(box);
+  }
+
+  function boot() {
+    setMode('process', true);
+    var snapUrl = location.search.indexOf('once=1') >= 0 ? '/state?frames=1' : '/state';
+    fetch(snapUrl, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (boot) {
+        if (!boot || !boot.ok) throw new Error('bad payload');
+
+        var probe = makeProbe();
+        var obs = mount(probe);
+        /* 验收用：把头文件和自检口挂出来，方便 headless 核对数值 */
+        window.__PX_OBS = obs;
+
+        if (boot.frames && boot.frames.length) {
+          for (var i = 0; i < boot.frames.length; i++) probe.feed(boot.frames[i]);
+        }
+        if (boot.sample) probe.feed(boot.sample);
+        if (boot.mood) obs.feedMood(boot.mood);
+
+        pidTxt.textContent = 'pid ' + boot.pid;
+        hzTxt.textContent = '采样 15hz';
+        obs.start();
+
+        if (location.search.indexOf('once=1') >= 0) {
+          setLive(true, '只看一眼');
+          ftRight.textContent = '只看一眼 · 不走实时';
+          ftLeft.textContent = '只读 · 照着正在跑的那颗心';
+          window.__PULSE_OBSERVE = {
+            latest: function () { return probe.latest(); },
+            stats: function () { return probe.stats(); },
+            mode: 'snapshot'
+          };
+          return;
+        }
+
+        var es = new EventSource('/stream');
+        var got = 0;
+        es.onmessage = function (e) {
+          var d;
+          try { d = JSON.parse(e.data); } catch (err) { return; }
+          if (!d || !d.sample) return;
+          got++;
+          /* 外化快照搭同一条推送：sample.mood 与 /mood 端点同源 */
+          if (d.mood) d.sample.mood = d.mood;
+          probe.feed(d.sample);
+          if (d.pid) pidTxt.textContent = 'pid ' + d.pid;
+          if (got === 1) setLive(true, '正传着');
+        };
+        es.onopen = function () { setLive(true, got ? '正传着' : '通了'); };
+        es.onerror = function () { setLive(false, es.readyState === 2 ? '断了' : '在重连'); };
+
+        function syncHeader() {
+          var st = probe.stats();
+          var s = probe.latest();
+          ftLeft.textContent = 'rx ' + st.emitted + ' frames · buffer ' + st.buffered + '/' + st.capacity;
+          ftRight.textContent = 'mirror of the running core · closing this page changes nothing';
+          if (s) {
+            beatBig.textContent = s.beats;
+            phaseTxt.textContent = s.phase === 'charge' ? 'CHARGE' : 'DISCHARGE';
+          }
+        }
+        syncHeader();
+        setInterval(syncHeader, 500);
+
+        window.__PULSE_OBSERVE = {
+          latest: function () { return probe.latest(); },
+          stats: function () { return probe.stats(); },
+          mode: 'remote'
+        };
+      })
+      .catch(function () {
+        setLive(false, '通道没搭上');
+        showOffline('观测通道未响应 · 内核进程可能没在跑');
+      });
+  }
+
+  if (VIA_SERVER) boot();
+  else showOffline('本页是只读监视端，需要先运行内核进程');
+})();
+</script>
+</body>
+</html>

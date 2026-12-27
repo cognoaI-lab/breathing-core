@@ -1,0 +1,9 @@
+# 运行期状态与体积产物：不进版本库
+temp/
+.state/
+run.log
+日志/
+output/
+.backup/
+.DS_Store
+Icon*

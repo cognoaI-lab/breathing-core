@@ -1,0 +1,17 @@
+{
+  "name": "px-04-world",
+  "version": "1.1.0",
+  "private": true,
+  "description": "PX-04_WORLD - a small breathing heart that an agent can wear as a body. Zero dependencies.",
+  "main": "run.js",
+  "scripts": {
+    "start": "node run.js --serve=7788",
+    "heart": "node run.js",
+    "selfcheck": "node selfcheck/run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
