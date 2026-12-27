@@ -1,5 +1,15 @@
 # 呼吸之芯 · 接口与参数
 
+**一条本地 HTTP 服务，9 个只读口 + 1 个推不坏的写口。**
+
+![api](https://img.shields.io/badge/API-9%20read%20%2B%201%20write-B91C1C?style=for-the-badge) ![live](https://img.shields.io/badge/711h-实测-B45309?style=for-the-badge) ![nudge](https://img.shields.io/badge/nudge-%2B%2F-%200.35-78350F?style=for-the-badge) ![base](https://img.shields.io/badge/base-127.0.0.1%3A7788-7C2D12?style=for-the-badge)
+
+> [!IMPORTANT]
+> **最小可用**：`node run.js --serve=7788` 后直接 `curl http://127.0.0.1:7788/feel` 拿一句体感话，`curl http://127.0.0.1:7788/budget` 拿可执行配额。
+> 想先跑起来 → [启动说明](START.md)；想看 711 小时实测 → [体检记录](LIVE-RECORD.md)。
+>
+> **跳转**：[核心参数](#核心参数) · [端点](#端点) · [budget 映射](#budget-的真实映射) · [运行参数](#运行参数)
+
 默认地址：`http://127.0.0.1:7788`。启动见 [`START.md`](START.md)。
 
 ## 核心参数
@@ -20,6 +30,8 @@
 手感数值的唯一出口是 `core/constants.js`，算法文件里没有硬编码数值。
 
 ## 端点
+
+**只读是默认：** 除了 `POST /nudge`，其它接口都改不动它。
 
 | 路径 | 方法 | 作用 | 性质 |
 |---|---|---|---|
